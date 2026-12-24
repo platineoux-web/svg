@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domain to IP Launcher</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #f1f5f9;
+      /* Embedded moon background image */
+      background-image: url('https://images.unsplash.com/photo-1532693322450-2cb5c511067d?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #0b0d17;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 28px;
+      text-align: center;
+      background: rgba(11, 13, 23, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+    p {
+      margin-top: 0;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"],
+    select {
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      outline: none;
+    }
+    input[type="text"] {
+      flex: 1;
+    }
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+    }
+    select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+    button {
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    #status {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #e2e8f0;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Website to IP Launcher</h2>
+    <p>Enter a domain name (e.g., <code>example.com</code>):</p>
+
+    <form id="ipForm">
+      <div class="input-row">
+        <input type="text" id="domainInput" placeholder="example.com" required>
+        <button type="submit">Go</button>
+      </div>
+      <select id="openMode" aria-label="Open mode">
+        <option value="_blank">Open in a new tab</option>
+        <option value="_self">Replace this tab</option>
+      </select>
+    </form>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    document.getElementById('ipForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const status = document.getElementById('status');
+      const openMode = document.getElementById('openMode').value;
+      let domain = document.getElementById('domainInput').value.trim();
+
+      // Strip http://, https://, and any path after the domain
+      domain = domain.replace(/^https?:\/\//i, '').split('/')[0];
+
+      status.textContent = `Looking up IP for ${domain}...`;
+
+      try {
+        // Use Cloudflare's DNS-over-HTTPS API to resolve the domain to an IPv4 address (type A)
+        const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=A`, {
+          headers: { 'Accept': 'application/dns-json' }
+        });
+
+        const data = await response.json();
+
+        // Find the first A record (IPv4 address)
+        const aRecord = data.Answer?.find(record => record.type === 1);
+
+        if (aRecord) {
+          const ip = aRecord.data;
+          const targetUrl = `http://${ip}`;
+
+          if (openMode === '_self') {
+            status.textContent = `Found IP: ${ip}. Loading...`;
+            window.location.href = targetUrl;
+          } else {
+            status.textContent = `Found IP: ${ip}. Opening in a new tab...`;
+            window.open(targetUrl, '_blank');
+          }
+        } else {
+          status.textContent = `Could not find an IPv4 address for "${domain}".`;
+        }
+      } catch (error) {
+        status.textContent = 'Error looking up domain. Please check your connection or domain name.';
+        console.error(error);
+      }
+    });
+  </script>
+
+</body>
+</html>
