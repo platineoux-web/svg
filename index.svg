@@ -2,16 +2,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
   <foreignObject x="0" y="0" width="100%" height="100%">
     <html xmlns="http://www.w3.org/1999/xhtml" style="margin:0; padding:0; width:100%; height:100%; overflow:hidden;">
-      <body style="margin:0; padding:0; width:100vw; height:100vh; overflow:hidden; background:#111318;">
-      <input id="url" type="text" placeholder="https://example.com" onkeydown="if(event.key==='Enter')Site();">
-  <button onclick="Site();"> Go! </button>
-  <iframe id="browse" width="100%" height="250px"> </iframe>
-  <script>
-  function Site(){
-    let link = document.getElementById("url").value;
-    document.getElementById("browse").src = link;
-  }
-  </script>
+      <head>
+        <title>Mini Browser</title>
+      </head>
+      <body style="margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#111318; color:#ffffff; box-sizing:border-box;">
+        <input id="url" type="text" placeholder="https://example.com" onkeydown="if (event.key === 'Enter') Site();" />
+        <button type="button" onclick="Site();">Go!</button>
+        <iframe id="browse" style="display:block; width:100%; height:250px; border:0;"></iframe>
+        <script type="application/javascript">
+        //<![CDATA[
+        function Site() {
+          const input = document.getElementById("url");
+          const frame = document.getElementById("browse");
+          let link = input.value.trim();
+
+          if (!link) return;
+
+          if (!/^https?:\/\//i.test(link)) {
+            link = "https://" + link;
+          }
+
+          try {
+            const parsed = new URL(link);
+            if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+              frame.src = parsed.href;
+            }
+          } catch (err) {
+            console.error("Invalid URL:", err);
+          }
+        }
+        //]]>
+        </script>
       </body>
     </html>
   </foreignObject>
